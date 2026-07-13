@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JELSY — AI Nail Atelier</title>
+<meta name="description" content="젤시 — AI가 큐레이션하는 손끝의 무드. AI Nail Atelier, Seoul.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..600&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
@@ -32,6 +33,10 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  /* ── 스크롤 진행 바 ── */
+  .progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:200;background:transparent;pointer-events:none}
+  .progress i{display:block;height:100%;background:var(--rose);transform-origin:left;transform:scaleX(0)}
+
   /* ── Nav ── */
   nav{
     position:fixed;top:0;left:0;right:0;z-index:100;
@@ -43,11 +48,16 @@
   nav .menu a{color:inherit;text-decoration:none;opacity:.85;transition:opacity .3s}
   nav .menu a:hover{opacity:1}
 
-  /* ── Hero ── */
-  .hero{position:relative;height:100vh;width:100%;overflow:hidden}
-  .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82) saturate(.9)}
-  .hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 30%,transparent 60%,rgba(0,0,0,.4) 100%)}
-  .hero .copy{position:absolute;left:48px;bottom:64px;z-index:3;color:var(--bg);max-width:70%}
+  /* ── Hero (핀 + 스크롤 줌) ── */
+  .hero-pin{height:190vh;position:relative}
+  .hero{position:sticky;top:0;height:100vh;width:100%;overflow:hidden}
+  .hero video{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:brightness(.82) saturate(.9);
+    will-change:transform;transform-origin:center;
+  }
+  .hero .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 30%,transparent 60%,rgba(0,0,0,.4) 100%);will-change:opacity}
+  .hero .copy{position:absolute;left:48px;bottom:64px;z-index:3;color:var(--bg);max-width:70%;will-change:transform,opacity}
   .hero .eyebrow{font-family:'Fraunces',serif;font-size:13px;letter-spacing:.4em;text-transform:uppercase;opacity:0;animation:rise 1.1s .3s forwards}
   .hero h1{
     font-family:'Fraunces',serif;font-weight:300;font-size:clamp(48px,9vw,132px);
@@ -58,23 +68,23 @@
   .hero h1 span:nth-child(1){animation-delay:.45s}
   .hero h1 span:nth-child(2){animation-delay:.62s}
   .hero .sub{font-size:16px;line-height:1.7;max-width:440px;opacity:0;animation:rise 1.1s .85s forwards}
-  .hero .scroll{position:absolute;right:48px;bottom:64px;z-index:3;color:var(--bg);writing-mode:vertical-rl;font-family:'Fraunces';font-size:11px;letter-spacing:.35em;text-transform:uppercase;opacity:0;animation:rise 1s 1.1s forwards}
+  .hero .scroll{position:absolute;right:48px;bottom:64px;z-index:3;color:var(--bg);writing-mode:vertical-rl;font-family:'Fraunces';font-size:11px;letter-spacing:.35em;text-transform:uppercase;opacity:0;animation:rise 1s 1.1s forwards;will-change:opacity}
   .hero .scroll::after{content:'';display:block;width:1px;height:52px;background:var(--bg);margin:14px auto 0;transform-origin:top;animation:scrollLine 2.2s 1.4s infinite}
 
   @keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
   @keyframes scrollLine{0%{transform:scaleY(0)}40%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
 
-  /* ── Marquee ── */
+  /* ── Marquee (스크롤 속도 연동) ── */
   .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;overflow:hidden;white-space:nowrap;background:var(--bg)}
-  .marquee div{display:inline-block;animation:slide 26s linear infinite;font-family:'Fraunces';font-style:italic;font-size:28px;color:var(--nude)}
+  .marquee .track{display:inline-block;font-family:'Fraunces';font-style:italic;font-size:28px;color:var(--nude);will-change:transform}
   .marquee span{margin:0 40px}
   .marquee span b{color:var(--ink);font-style:normal;font-weight:400}
-  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
   /* ── Section 공통 ── */
   section{padding:120px 48px}
   .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
   .reveal.in{opacity:1;transform:none}
+  [data-prlx]{will-change:transform}
 
   /* ── Manifesto ── */
   .manifesto{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1400px;margin:0 auto}
@@ -83,8 +93,7 @@
   .manifesto h2 em{font-style:italic;color:var(--rose)}
   .manifesto p{font-size:17px;line-height:1.9;color:#4a423d;max-width:460px}
   .manifesto .portrait{aspect-ratio:3/4;overflow:hidden;background:var(--line)}
-  .manifesto .portrait img{width:100%;height:100%;object-fit:cover;filter:saturate(.92);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
-  .manifesto .portrait:hover img{transform:scale(1.05)}
+  .manifesto .portrait img{width:100%;height:118%;object-fit:cover;filter:saturate(.92);will-change:transform}
 
   /* ── Collection ── */
   .collection{max-width:1500px;margin:0 auto}
@@ -95,18 +104,21 @@
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
   .card{cursor:pointer}
   .card .frame{aspect-ratio:4/5;overflow:hidden;background:linear-gradient(135deg,#e8e2d8,#d8cfc2);position:relative}
-  
   .card .frame img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
   .card:hover .frame img{transform:scale(1.06)}
   .card .meta{display:flex;justify-content:space-between;margin-top:16px;font-family:'Fraunces'}
   .card .meta .name{font-size:18px}
   .card .meta .price{font-size:15px;color:var(--rose)}
 
-  /* ── Editorial split ── */
-  .split{display:grid;grid-template-columns:1.1fr .9fr;min-height:80vh;background:var(--ink);color:var(--bg);margin:0 -48px}
+  /* ── Story (핀 + 스크롤 전환) ── */
+  .story-pin{height:220vh;position:relative;padding:0}
+  .split{
+    position:sticky;top:0;height:100vh;overflow:hidden;
+    display:grid;grid-template-columns:1.1fr .9fr;background:var(--ink);color:var(--bg);
+  }
   .split .visual{overflow:hidden}
-  .split .visual img{width:100%;height:100%;object-fit:cover;filter:grayscale(.15) contrast(1.05)}
-  .split .text{display:flex;flex-direction:column;justify-content:center;padding:80px}
+  .split .visual img{width:100%;height:100%;object-fit:cover;filter:grayscale(.15) contrast(1.05);will-change:transform;transform-origin:center}
+  .split .text{display:flex;flex-direction:column;justify-content:center;padding:80px;will-change:transform,opacity}
   .split .text .num{font-family:'Fraunces';font-size:13px;letter-spacing:.3em;color:var(--nude);text-transform:uppercase}
   .split .text h2{font-family:'Fraunces';font-weight:300;font-size:clamp(34px,4vw,58px);line-height:1.1;margin:22px 0 28px}
   .split .text h2 em{font-style:italic;color:var(--nude)}
@@ -115,7 +127,7 @@
   /* ── CTA ── */
   .cta{text-align:center;padding:160px 48px}
   .cta .num{font-family:'Fraunces';font-size:13px;letter-spacing:.3em;color:var(--rose);text-transform:uppercase}
-  .cta h2{font-family:'Fraunces';font-weight:300;font-size:clamp(44px,8vw,120px);line-height:.98;letter-spacing:-.02em;margin:24px 0 40px}
+  .cta h2{font-family:'Fraunces';font-weight:300;font-size:clamp(44px,8vw,120px);line-height:.98;letter-spacing:-.02em;margin:24px 0 40px;will-change:transform,opacity}
   .cta h2 em{font-style:italic}
   .cta a{display:inline-block;font-family:'Fraunces';font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:20px 52px;border-radius:100px;transition:all .4s}
   .cta a:hover{background:var(--ink);color:var(--bg)}
@@ -127,16 +139,27 @@
   @media(max-width:860px){
     nav{padding:20px 24px}nav .menu{display:none}
     section{padding:80px 24px}
+    .hero-pin{height:150vh}
     .hero .copy{left:24px;bottom:40px;max-width:90%}
     .hero .scroll{display:none}
     .manifesto{grid-template-columns:1fr;gap:40px}
     .grid{grid-template-columns:1fr 1fr;gap:16px}
-    .split{grid-template-columns:1fr;margin:0 -24px}.split .text{padding:48px 24px}
-    .split .visual{aspect-ratio:1/1}
+    .story-pin{height:180vh}
+    .split{grid-template-columns:1fr;height:100vh}
+    .split .visual{aspect-ratio:auto;height:46vh}
+    .split .text{padding:48px 24px;justify-content:flex-start}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .hero-pin{height:100vh}
+    .story-pin{height:auto}
+    .split{position:relative;height:auto;min-height:80vh}
+    [data-prlx]{transform:none!important}
   }
 </style>
 </head>
 <body>
+
+<div class="progress"><i id="pbar"></i></div>
 
 <nav>
   <div class="logo">JELSY</div>
@@ -148,23 +171,25 @@
   </div>
 </nav>
 
-<!-- HERO -->
-<header class="hero">
-  <video autoplay muted loop playsinline>
-    <source src="assets/hero/jelsy_hero.mp4" type="video/mp4">
-  </video>
-  <div class="veil"></div>
-  <div class="copy">
-    <p class="eyebrow">AI Nail Atelier · Seoul</p>
-    <h1><span>Nails as</span><span class="it">quiet luxury.</span></h1>
-    <p class="sub">젤시가 큐레이션하는, 손끝의 무드. 매일의 손을 하나의 작품으로 완성합니다.</p>
-  </div>
-  <div class="scroll">Scroll</div>
-</header>
+<!-- HERO : 스크롤하면 영상이 줌인되며 카피가 밀려 올라감 -->
+<div class="hero-pin" id="heroPin">
+  <header class="hero">
+    <video autoplay muted loop playsinline id="heroVideo">
+      <source src="assets/hero/jelsy_hero.mp4" type="video/mp4">
+    </video>
+    <div class="veil" id="heroVeil"></div>
+    <div class="copy" id="heroCopy">
+      <p class="eyebrow">AI Nail Atelier · Seoul</p>
+      <h1><span>Nails as</span><span class="it">quiet luxury.</span></h1>
+      <p class="sub">젤시가 큐레이션하는, 손끝의 무드. 매일의 손을 하나의 작품으로 완성합니다.</p>
+    </div>
+    <div class="scroll" id="heroCue">Scroll</div>
+  </header>
+</div>
 
-<!-- MARQUEE -->
+<!-- MARQUEE : 스크롤 속도에 반응 -->
 <div class="marquee">
-  <div>
+  <div class="track" id="mqTrack">
     <span><b>SHAPE</b> 손톱 모양별 큐레이션</span>·<span><b>COLOR</b> 실패 없는 컬러</span>·<span><b>ATELIER</b> AI 크리에이터 젤시</span>·<span><b>SHAPE</b> 손톱 모양별 큐레이션</span>·<span><b>COLOR</b> 실패 없는 컬러</span>·<span><b>ATELIER</b> AI 크리에이터 젤시</span>·
   </div>
 </div>
@@ -178,12 +203,12 @@
       <p>젤시는 사람이 아닌, AI가 태어나게 한 네일 크리에이터입니다. 트렌드를 읽고, 당신의 손 모양과 무드에 맞는 단 하나의 디자인을 제안합니다. 유행을 좇지 않습니다 — 당신에게 어울리는 것을 찾습니다.</p>
     </div>
     <div class="portrait reveal">
-      <img src="assets/hero/jelsy_face1.png" alt="Jelsy portrait">
+      <img src="assets/hero/jelsy_face1.png" alt="Jelsy portrait" data-prlx="-0.12">
     </div>
   </div>
 </section>
 
-<!-- COLLECTION -->
+<!-- COLLECTION : 열별 속도차 패럴럭스 -->
 <section id="collection">
   <div class="collection">
     <div class="head reveal">
@@ -191,21 +216,21 @@
       <span class="tag">2026 Spring · Coming Soon</span>
     </div>
     <div class="grid">
-      <div class="card reveal"><div class="frame"><img src="assets/products/sheer_nude.png" alt="Sheer Nude" loading="lazy"></div><div class="meta"><span class="name">Sheer Nude</span><span class="price">₩39,000</span></div></div>
-      <div class="card reveal"><div class="frame"><img src="assets/products/glazed_rose.png" alt="Glazed Rose" loading="lazy"></div><div class="meta"><span class="name">Glazed Rose</span><span class="price">₩42,000</span></div></div>
-      <div class="card reveal"><div class="frame"><img src="assets/products/midnight_ink.png" alt="Midnight Ink" loading="lazy"></div><div class="meta"><span class="name">Midnight Ink</span><span class="price">₩42,000</span></div></div>
-      <div class="card reveal"><div class="frame"><img src="assets/products/milk_pearl.png" alt="Milk Pearl" loading="lazy"></div><div class="meta"><span class="name">Milk Pearl</span><span class="price">₩45,000</span></div></div>
-      <div class="card reveal"><div class="frame"><img src="assets/products/chrome_fog.png" alt="Chrome Fog" loading="lazy"></div><div class="meta"><span class="name">Chrome Fog</span><span class="price">₩45,000</span></div></div>
-      <div class="card reveal"><div class="frame"><img src="assets/products/cherry_gloss.png" alt="Cherry Gloss" loading="lazy"></div><div class="meta"><span class="name">Cherry Gloss</span><span class="price">₩42,000</span></div></div>
+      <div class="card reveal" data-prlx="0"><div class="frame"><img src="assets/products/sheer_nude.png" alt="Sheer Nude" loading="lazy"></div><div class="meta"><span class="name">Sheer Nude</span><span class="price">₩39,000</span></div></div>
+      <div class="card reveal" data-prlx="-0.07"><div class="frame"><img src="assets/products/glazed_rose.png" alt="Glazed Rose" loading="lazy"></div><div class="meta"><span class="name">Glazed Rose</span><span class="price">₩42,000</span></div></div>
+      <div class="card reveal" data-prlx="0.05"><div class="frame"><img src="assets/products/midnight_ink.png" alt="Midnight Ink" loading="lazy"></div><div class="meta"><span class="name">Midnight Ink</span><span class="price">₩42,000</span></div></div>
+      <div class="card reveal" data-prlx="0.05"><div class="frame"><img src="assets/products/milk_pearl.png" alt="Milk Pearl" loading="lazy"></div><div class="meta"><span class="name">Milk Pearl</span><span class="price">₩45,000</span></div></div>
+      <div class="card reveal" data-prlx="-0.07"><div class="frame"><img src="assets/products/chrome_fog.png" alt="Chrome Fog" loading="lazy"></div><div class="meta"><span class="name">Chrome Fog</span><span class="price">₩45,000</span></div></div>
+      <div class="card reveal" data-prlx="0"><div class="frame"><img src="assets/products/cherry_gloss.png" alt="Cherry Gloss" loading="lazy"></div><div class="meta"><span class="name">Cherry Gloss</span><span class="price">₩42,000</span></div></div>
     </div>
   </div>
 </section>
 
-<!-- EDITORIAL SPLIT -->
-<section id="story" style="padding-left:0;padding-right:0">
+<!-- STORY : 화면 고정 + 스크롤로 이미지 줌아웃·텍스트 등장 -->
+<section id="story" class="story-pin">
   <div class="split">
-    <div class="visual"><img src="assets/hero/jelsy_face2.png" alt="Jelsy editorial"></div>
-    <div class="text reveal">
+    <div class="visual"><img src="assets/hero/jelsy_face2.png" alt="Jelsy editorial" id="storyImg"></div>
+    <div class="text" id="storyText">
       <p class="num">02 — The Creator</p>
       <h2>사람이 아닌,<br><em>취향 그 자체.</em></h2>
       <p>젤시는 수천 개의 무드보드와 손끝을 학습했습니다. 계절을, 옷을, 그날의 기분을 읽고 어울리는 손을 제안하죠. 잠들지 않는 아틀리에 — 언제든, 당신만을 위한 큐레이션.</p>
@@ -216,7 +241,7 @@
 <!-- CTA + 예약 폼 -->
 <section class="cta" id="contact">
   <p class="num">03 — Visit</p>
-  <h2>손끝의 무드를,<br><em>지금 만나보세요.</em></h2>
+  <h2 id="ctaHead">손끝의 무드를,<br><em>지금 만나보세요.</em></h2>
   <form id="inquiry" style="max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:14px;text-align:left">
     <input name="name" required placeholder="성함" style="font-family:'Nanum Myeongjo';font-size:16px;padding:16px 20px;border:1px solid var(--line);background:transparent;color:var(--ink);outline:none">
     <input name="contact" required placeholder="연락처 (전화 또는 인스타)" style="font-family:'Nanum Myeongjo';font-size:16px;padding:16px 20px;border:1px solid var(--line);background:transparent;color:var(--ink);outline:none">
@@ -233,10 +258,101 @@
 </footer>
 
 <script>
-  const io=new IntersectionObserver((es)=>{
-    es.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*90);io.unobserve(e.target)}});
+(function(){
+  'use strict';
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const isTouch = matchMedia('(hover:none)').matches;
+  const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+
+  /* ── 1. 등장 리빌 (기존 유지) ── */
+  const io = new IntersectionObserver((es)=>{
+    es.forEach((e,i)=>{ if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('in'), i*90); io.unobserve(e.target); } });
   },{threshold:.15});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  if(reduce) return; // 모션 최소화 환경: 리빌만 유지
+
+  /* ── 2. 스크롤 드리븐 엔진 ── */
+  const pbar      = document.getElementById('pbar');
+  const heroPin   = document.getElementById('heroPin');
+  const heroVideo = document.getElementById('heroVideo');
+  const heroVeil  = document.getElementById('heroVeil');
+  const heroCopy  = document.getElementById('heroCopy');
+  const heroCue   = document.getElementById('heroCue');
+  const storyPin  = document.querySelector('.story-pin');
+  const storyImg  = document.getElementById('storyImg');
+  const storyText = document.getElementById('storyText');
+  const ctaHead   = document.getElementById('ctaHead');
+  const mqTrack   = document.getElementById('mqTrack');
+  const prlxEls   = isTouch ? [] : Array.from(document.querySelectorAll('[data-prlx]'));
+
+  let vh = innerHeight, mqHalf = 0, drift = 0, lastY = scrollY, ticking = false;
+
+  function measure(){
+    vh = innerHeight;
+    mqHalf = mqTrack.scrollWidth / 2;
+  }
+  measure();
+  addEventListener('resize', measure);
+
+  function frame(){
+    ticking = false;
+    const y = scrollY;
+    const doc = document.documentElement;
+    const total = doc.scrollHeight - vh;
+
+    /* 진행 바 */
+    pbar.style.transform = 'scaleX(' + (total>0 ? y/total : 0) + ')';
+
+    /* 히어로: 핀 구간 진행도 0→1 */
+    const hRange = heroPin.offsetHeight - vh;
+    const hp = clamp(y / (hRange||1), 0, 1);
+    heroVideo.style.transform = 'scale(' + (1 + hp*0.18) + ')';
+    heroVideo.style.filter = 'brightness(' + (0.82 - hp*0.35) + ') saturate(.9)';
+    heroVeil.style.opacity = 1 - hp*0.5;
+    heroCopy.style.transform = 'translateY(' + (-hp*90) + 'px)';
+    heroCopy.style.opacity = clamp(1 - hp*1.6, 0, 1);
+    heroCue.style.opacity = clamp(1 - hp*3, 0, 1);
+
+    /* 스토리 핀: 이미지 줌아웃 + 텍스트 슬라이드 */
+    const sr = storyPin.getBoundingClientRect();
+    const sRange = sr.height - vh;
+    const sp = clamp(-sr.top / (sRange||1), 0, 1);
+    storyImg.style.transform = 'scale(' + (1.22 - sp*0.22) + ') translateY(' + ((1-sp)*4) + '%)';
+    storyText.style.transform = 'translateY(' + ((1-sp)*70) + 'px)';
+    storyText.style.opacity = clamp(sp*1.8, 0, 1);
+
+    /* CTA 헤드라인: 다가올수록 살짝 확대 */
+    const cr = ctaHead.getBoundingClientRect();
+    const cp = clamp(1 - (cr.top - vh*0.15) / (vh*0.85), 0, 1);
+    ctaHead.style.transform = 'scale(' + (0.94 + cp*0.06) + ')';
+
+    /* 마르퀴: 시간 드리프트 + 스크롤 연동 */
+    const mx = -(((drift + y*0.45) % mqHalf) + mqHalf) % mqHalf;
+    mqTrack.style.transform = 'translateX(' + mx + 'px)';
+
+    /* 깊이 패럴럭스 */
+    for(const el of prlxEls){
+      const s = parseFloat(el.dataset.prlx);
+      if(!s) continue;
+      const r = el.getBoundingClientRect();
+      const off = (r.top + r.height/2 - vh/2) * s;
+      el.style.transform = 'translateY(' + off.toFixed(1) + 'px)';
+    }
+  }
+
+  function onScroll(){
+    if(!ticking){ ticking = true; requestAnimationFrame(frame); }
+  }
+  addEventListener('scroll', onScroll, {passive:true});
+
+  /* 마르퀴 기본 드리프트 (스크롤 없어도 흐름) */
+  (function loop(){
+    drift += 0.6;
+    if(!ticking){ ticking = true; requestAnimationFrame(frame); }
+    requestAnimationFrame(loop);
+  })();
+})();
 </script>
 <script>
   const SB_URL='https://jwkemyrxjpovradzupak.supabase.co';
